@@ -1,0 +1,14 @@
+{
+  "percentiles": [90, 95, 99],
+  "cost_fp": 1.0,
+  "cost_fn_ratios": [2, 5, 20],
+  "prevalences": [0.01, 0.05],
+  "review": {
+    "percentile": 95,
+    "low_percentile": 90,
+    "high_percentile": 99,
+    "budget_fraction": 0.10,
+    "cost_review": 0.30
+  },
+  "cases": {"method": "local", "percentile": 95, "count": 10}
+}
