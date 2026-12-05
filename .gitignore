@@ -1,0 +1,8 @@
+/.data/
+/.venv/
+/VPO_Projets_Groupe_2.pdf
+/V41_Feuille_de_route.docx
+/V41_Rendu.zip
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
