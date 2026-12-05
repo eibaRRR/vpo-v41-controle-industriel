@@ -1,0 +1,11 @@
+image_id,label,prediction,score,distance,type,method,percentile,threshold,image,mask
+normal-0985,0,1,0.27269049750434027,0.018655180754485023,FP,local,95,0.25403531674985524,candle/Data/Images/Normal/0985.JPG,
+normal-0996,0,1,0.32662172670717593,0.07258640995732069,FP,local,95,0.25403531674985524,candle/Data/Images/Normal/0996.JPG,
+normal-0994,0,1,0.34044392903645837,0.08640861228660313,FP,local,95,0.25403531674985524,candle/Data/Images/Normal/0994.JPG,
+anomaly-011,1,0,0.2499961570457176,0.0040391597041376515,FN,local,95,0.25403531674985524,candle/Data/Images/Anomaly/011.JPG,candle/Data/Masks/Anomaly/011.png
+anomaly-056,1,0,0.2448916965060764,0.00914362024377885,FN,local,95,0.25403531674985524,candle/Data/Images/Anomaly/056.JPG,candle/Data/Masks/Anomaly/056.png
+anomaly-039,1,0,0.242050623010706,0.011984693739149233,FN,local,95,0.25403531674985524,candle/Data/Images/Anomaly/039.JPG,candle/Data/Masks/Anomaly/039.png
+anomaly-052,1,0,0.24145406087239585,0.012581255877459396,FN,local,95,0.25403531674985524,candle/Data/Images/Anomaly/052.JPG,candle/Data/Masks/Anomaly/052.png
+anomaly-019,1,0,0.23978599265769673,0.01424932409215851,FN,local,95,0.25403531674985524,candle/Data/Images/Anomaly/019.JPG,candle/Data/Masks/Anomaly/019.png
+anomaly-010,1,0,0.2388153076171875,0.015220009132667744,FN,local,95,0.25403531674985524,candle/Data/Images/Anomaly/010.JPG,candle/Data/Masks/Anomaly/010.png
+anomaly-060,1,0,0.2354244656032986,0.01861085114655664,FN,local,95,0.25403531674985524,candle/Data/Images/Anomaly/060.JPG,candle/Data/Masks/Anomaly/060.png
