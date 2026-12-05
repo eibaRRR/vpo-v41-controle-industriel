@@ -11,26 +11,27 @@ Depuis la racine du dépôt, créer un environnement Python 3.11 et y installer 
 ```text
 python -m pip install -r requirements.txt
 python scripts/prepare_data.py
-python scripts/execute_notebook.py --output .data/notebook_reexecute.ipynb
-python scripts/audit_results.py --results .data/notebook
+python scripts/execute_notebook.py
+python scripts/audit_results.py --results .data/notebook --data-dir .data/visa
 ```
 
-La préparation récupère le split officiel épinglé et le segment `candle` du TAR public d’Amazon (environ 129 Mo). Si le TAR complet est déjà disponible, utiliser `python scripts/prepare_data.py --archive CHEMIN_DU_TAR`. Le script reconstitue [le manifeste](results/split.csv), vérifie les effectifs et cherche les doublons binaires. Le notebook peut aussi s’ouvrir dans un éditeur compatible Jupyter avec le même environnement.
+La préparation récupère le split officiel épinglé et le segment `candle` du TAR public d’Amazon (environ 129 Mo). Si le TAR complet est déjà disponible, utiliser `python scripts/prepare_data.py --archive CHEMIN_DU_TAR`. Le script vérifie les 1 100 images et les 100 masques par SHA-256, répare les fichiers altérés et reconstitue le manifeste. [Manifeste de répartition](results/split.csv) · [Empreintes VisA](results/visa_sha256.csv)
 
-Pour refaire les calculs en ligne de commande dans un dossier séparé, sans modifier les sorties du premier passage :
+Le notebook peut s’ouvrir dans un éditeur compatible Jupyter avec le même environnement. En ligne de commande, le notebook réexécuté est écrit dans `.data/notebook_reexecute.ipynb`. Pour refaire les calculs sans ouvrir de notebook :
 
 ```text
-python -m v41.run calibrate --output .data/rejeu
-python -m v41.run evaluate --output .data/rejeu
+python -m v41.replay
 python scripts/audit_results.py --results .data/rejeu
 ```
+
+Le rejeu recalcule les seuils sur la validation puis évalue avec les seuils originaux du gel. Les sorties du premier passage restent dans `results`. Les durées du rejeu dépendent de la machine.
 
 ## Protocole
 
 - Le split officiel fournit 900 normales d’apprentissage, dont 180 réservées à la validation avec la graine 42. Les 720 restantes fournissent la référence des deux scores. Le test officiel contient 100 normales et 100 anomalies.
 - Les trois seuils P90/P95/P99 viennent exclusivement des scores des normales de validation. Le [tag protocole-v41](https://github.com/eibaRRR/vpo-v41-controle-industriel/tree/protocole-v41) identifie le code, les seuils numériques et les hypothèses enregistrés avant le test.
 - Les coûts relatifs 2, 5 et 20 et les prévalences de 1 % et 5 % sont des hypothèses fixées pour l’étude. Le cahier des charges donne le nombre de valeurs et l’annonce de l’enseignante reste la référence pour la remise.
-- L’extension simule une revue parfaite des images retenues dans la zone P90–P99 autour du P95. Le budget est de 10 % du test et le prix d’une revue de 0,30 unité. La sélection utilise les scores, les étiquettes interviennent ensuite pour simuler la correction.
+- L’extension simule une revue parfaite dans la zone P90–P99 autour du P95, à 0,30 unité par revue. Le plafond de 10 % est appliqué au lot officiel. Toutes les candidates y tiennent dans le budget. La projection du taux de revue global atteint 10,89 % à 1 % de prévalence et 10,45 % à 5 %. Ces coûts global-oracle sont des projections du lot officiel. Un plafond strict en production doit être réappliqué au lot reçu.
 
 ## Fichiers à consulter
 

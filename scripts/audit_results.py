@@ -4,6 +4,7 @@ import argparse
 import csv
 import hashlib
 import json
+import sys
 from collections import Counter
 from decimal import Decimal
 from itertools import product
@@ -12,6 +13,12 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from v41.replay import read_frozen_calibration
+
+
+OFFICIAL_RESULTS = ROOT / "results"
 METHODS = ("global", "local", "ablation")
 REVIEW_METHODS = ("global", "local")
 
@@ -58,6 +65,7 @@ def check_manifest(results, manifest_path):
 
 def check_calibration(results, config_path, manifest_path, protocol):
     calibration = read_json(results / "calibration.json")
+    require(calibration == read_frozen_calibration(), "Calibration différente de la référence figée avant le test")
     check_values(calibration, {"n_train": 720, "n_validation": 180}, "calibration")
     inputs = {"protocol": config_path, "split": manifest_path}
     inputs.update({name: ROOT / "v41" / f"{name}.py" for name in ("data", "evaluation", "scores", "run")})
@@ -167,6 +175,19 @@ def check_cases(results, test, scores, thresholds, policy):
     require(len(cases) == policy["count"] >= 10 and cases.keys() <= test.keys(), "Cas limites incomplets")
     method, percentile = policy["method"], policy["percentile"]
     limit = thresholds[method][str(percentile)]
+    ranked = []
+    for image_id, row in scores.items():
+        score = float(row[method])
+        label, decision = int(row["label"]), int(score >= limit)
+        ranked.append((label == decision, abs(score - limit), image_id, label, decision))
+    ranked.sort()
+    count = policy["count"]
+    expected = [image_id for _, _, image_id, label, decision in ranked if (label, decision) == (0, 1)][:count // 2]
+    expected += [image_id for _, _, image_id, label, decision in ranked if (label, decision) == (1, 0)][:count - count // 2]
+    selected = set(expected)
+    expected.extend([image_id for _, _, image_id, _, _ in ranked if image_id not in selected][:count - len(expected)])
+    require(list(cases) == expected, "Sélection ou ordre des cas différent de la règle figée")
+
     for image_id, case in cases.items():
         reference = test[image_id]
         score = float(scores[image_id][method])
@@ -176,6 +197,14 @@ def check_cases(results, test, scores, thresholds, policy):
         require(case["image"] == reference["image"] and case["mask"] == reference["mask"], f"Chemins incorrects : {image_id}")
         check_values(case, {"label": truth, "prediction": decision, "score": score,
                             "distance": abs(score - limit), "threshold": limit, "percentile": percentile}, image_id)
+
+    notes_path = results / "case_notes.csv"
+    if not notes_path.exists() and results.resolve() != OFFICIAL_RESULTS.resolve():
+        notes_path = OFFICIAL_RESULTS / "case_notes.csv"
+    notes = by_id(read_csv(notes_path), "observations")
+    require(notes.keys() == cases.keys(), "Les observations doivent correspondre aux dix cas sélectionnés")
+    for image_id, row in notes.items():
+        require(bool((row["observation"] or "").strip()), f"Observation manquante : {image_id}")
 
 
 def check_resources(results):
@@ -192,9 +221,10 @@ def check_resources(results):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--results", type=Path, default=ROOT / "results")
+    parser.add_argument("--results", type=Path, default=OFFICIAL_RESULTS)
     parser.add_argument("--config", type=Path, default=ROOT / "protocol.json")
-    parser.add_argument("--manifest", type=Path, default=ROOT / "results" / "split.csv")
+    parser.add_argument("--manifest", type=Path, default=OFFICIAL_RESULTS / "split.csv")
+    parser.add_argument("--data-dir", type=Path, help="Vérifier aussi l’intégrité des données VisA locales")
     args = parser.parse_args()
     try:
         protocol = read_json(args.config)
@@ -206,7 +236,12 @@ def main():
         print("54 coûts automatiques, 12 coûts oracle et budgets recalculés.")
         check_cases(args.results, test, scores, thresholds, protocol["cases"])
         check_resources(args.results)
-        print("Dix cas analysables et mesures de ressources vérifiés.")
+        print("Sélection, ordre et observations des dix cas vérifiés, ainsi que les mesures de ressources.")
+        if args.data_dir is not None:
+            from v41.verified_data import verify_data
+
+            verify_data(args.data_dir)
+            print("Intégrité des données VisA locales vérifiée.")
     except (KeyError, OSError, TypeError, ValueError) as error:
         parser.exit(1, f"Échec de l’audit : {error}\n")
 

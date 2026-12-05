@@ -28,12 +28,27 @@ Les données, les scores et les mesures de coût ont fait l’objet de trois rev
 | T22 · Notebook | Les huit cellules de code s’exécutent, sans sortie d’erreur. Les deux figures ont été contrôlées. Les tableaux, les dix cas, les mesures et la revue oracle sont présents. [Notebook](../notebook.ipynb) |
 | T23 · Documentation | Le README donne les commandes, versions, fichiers et sources. Le manifeste, la configuration et la mention de l’aide de l’IA figurent dans le dépôt. |
 | T24 · Reproductibilité | Nouveau clone depuis GitHub au commit `3f2d649`, environnement neuf, récupération VisA depuis l’archive officielle et réexécution du notebook. Le manifeste, les 200 scores, les 54 coûts automatiques, les 12 coûts oracle, les sélections de revue et les dix cas concordent avec le premier passage. Les mesures de temps dépendent de l’exécution. |
-| T25 · Version de remise | Tag `v1.0-rendu`. Contrôle par `git ls-remote` de la correspondance du tag distant avec le commit de remise. Seul ce journal d’audit a été ajouté après le clone de vérification. |
+| T25 · Version de remise | Premier tag `v1.0-rendu`. Tag `v1.0.1-rendu` pour les correctifs du second audit. Le tag `protocole-v41` conserve le protocole antérieur au test. |
 | T26 · Présentation | La fiche explique la prévalence, le gel et l’ablation. Le changement de prévalence fictif a été recalculé et la cellule de démonstration du notebook a produit ses scores et décisions. [Fiche de présentation](presentation.md) |
-| T27 · Dossier final | `V41_Rendu.zip` est construit à partir du tag de remise. Le contrôle du ZIP vérifie le notebook exécuté, le README, les dépendances, le manifeste, la configuration, les résultats et l’audit, ainsi que l’absence de l’archive VisA, de l’environnement et des documents de cours. |
+| T27 · Dossier final | `V41_Rendu.zip` est construit à partir du tag de remise. Le contrôle du ZIP vérifie le notebook exécuté, le README, les dépendances, le manifeste, les empreintes VisA, la configuration, les résultats et l’audit, ainsi que l’absence de l’archive VisA, de l’environnement et des documents de cours. |
 
-Pour relancer le contrôle indépendant depuis la racine :
+## Second audit et corrections
+
+Trois revues indépendantes ont repris le cahier des charges, les données, le code, les tableaux, le notebook et l’archive. Les neuf seuils et leurs entrées ont été comparés à la version du gel. Les mesures du premier passage et les CSV de scores, de décisions, de coûts et de cas sont identiques à ceux de la première remise.
+
+| Périmètre | Défaut reproduit et correctif vérifié |
+|---|---|
+| T03–T06 · Corpus | Une image remplacée mais encore lisible pouvait passer l’ancien contrôle. Les 1 200 SHA-256 viennent du segment officiel Amazon, puis ont été comparés au cache historique. L’audit a aussi trouvé zéro paire d’images aux pixels RGB natifs identiques. La préparation répare un JPEG tronqué, un masque absent et le CSV officiel altéré. Une entrée TAR de mauvaise empreinte est rejetée avant remplacement. [Empreintes](../results/visa_sha256.csv) |
+| T11–T15 · Gel | Un seuil modifié restait compatible avec les anciennes empreintes des entrées. Le rejeu et l’audit comparent maintenant la calibration à l’empreinte du JSON du tag `protocole-v41`. Le rejeu vérifie les données, reproduit la calibration sur les seules normales et calcule dans un dossier distinct avec les seuils originaux. Les commandes historiques sont conservées dans le code du premier passage. |
+| T16–T20 · Calculs et cas | Les matrices et les 66 coûts ont été recalculés. L’audit vérifie la sélection exacte, l’ordre et l’observation de chacun des dix cas. Il rejette une permutation pourtant composée de cas individuellement valides. Le masque d’`anomaly-010` couvre 0,313 % de l’image à trois décimales. |
+| T18 · Revue humaine | Les 11 candidates globales et les 15 locales passent dans le plafond de 20 sur le lot officiel. À distance égale, les identifiants peuvent révéler la classe, mais aucun départage n’écarte d’image dans ce lot. La projection du global dépasse 10 % aux deux prévalences. Le tableau du notebook indique le taux projeté et signale les dépassements. |
+| T22–T24 · Notebook et rejeu | La sortie par défaut est un fichier séparé. Le noyau est arrêté après la réussite ou l’erreur. Un échec d’écriture simulé conserve l’ancienne sortie. Les cellules du notebook relancent le contrôle des fichiers et l’évaluation, puis présentent les mêmes résultats expérimentaux. |
+
+Pour vérifier les résultats et les tests de régression depuis la racine :
 
 ```text
 python scripts/audit_results.py --results results
+python -m unittest discover -s tests
 ```
+
+Avec le corpus installé, ajouter `--data-dir .data/visa` à l’audit pour vérifier les fichiers locaux.
