@@ -1,0 +1,17 @@
+# Notes de soutenance de Maaroufi Rabie
+
+1. **Ouverture.** Montrer les quatre bougies. Une image correspond à une seule décision, même si plusieurs bougies apparaissent. Demander ce qui coûte le plus à l’atelier, rappeler une pièce livrée ou contrôler une pièce correcte. Photo de VisA, Amazon Science, CC BY 4.0.
+2. **Risque.** Sur mille inspections à 1 %, dix seulement contiennent un défaut. Le FNR porte sur ces dix images et le FPR sur les 990 autres. Une erreur fréquente serait de multiplier les deux taux par 1 000. Source, protocole gelé.
+3. **Séparation.** Montrer les deux branches du schéma du notebook. Les 180 normales fixent les seuils après un échange de deux identifiants pour grouper des prises quasi identiques. Le contrôle après gel signale encore deux ressemblances avec le test officiel. Aucune exclusion. Voir splits_manifest.csv et near_all.csv.
+4. **Méthodes.** Les taches du bas sont artificielles. Une variation locale influence peu un histogramme global. B compare des régions, y compris celles du fond. Un écart élevé ne prouve donc pas que la bougie est défectueuse. Images adaptées de VisA, CC BY 4.0, et pilot.csv.
+5. **Seuils.** Lire P95 à voix haute comme le 95e percentile des scores normaux de validation. La fréquence réelle de fausses alertes n’est pas garantie. Expliquer pourquoi P97,5 perd sept détections de B sans éviter de fausse alerte supplémentaire. Source, metrics_by_threshold.csv.
+6. **Matrice.** Suivre B P95 sur les deux colonnes ×20. À 1 %, 112 unités viennent des défauts manqués et 19,8 des fausses alertes. À 10 %, les deux contributions deviennent 1 120 et 18. Source, cost_scenarios.csv.
+7. **Sensibilité.** Pour le rapport 5, B P90 coûte 71,5 à 1 % et B P99 coûte 47,4. À 10 %, ces coûts deviennent 265 et 384. Le classement s’inverse. Rappeler qu’il faudrait un autre lot pour confirmer un choix de déploiement.
+8. **Ablation.** Le même réseau et les mêmes voisins isolent le rôle de l’agrégation. La moyenne globale peut stabiliser des distances extrêmes liées aux contours. C’est une hypothèse. Les résultats figurent dans metrics_by_threshold.csv et cost_scenarios.csv.
+9. **Contrôle.** Sur le test, les 30 places sont utilisées. La règle traite les scores les plus élevés de la zone et applique P95 aux autres. Sur les mélanges hypothétiques, le budget est moins sollicité. Comparer les trois tarifs dans human_zone.csv.
+10. **Erreurs.** Pointer 000 puis 007. La première marque occupe moins de 0,1 % de l’image. La seconde est proche de la mèche et à environ 0,0026 du seuil. Les cadres viennent des masques VisA après le calcul, jamais du modèle. Sources, cases.csv et VisA CC BY 4.0.
+11. **Conclusion.** Les mêmes taux conditionnels conduisent à des coûts très différents. Proposer de mesurer les coûts réels et de vérifier sur une autre série. Préciser le préentraînement ImageNet et la contribution de Codex au code et aux supports.
+
+## Démonstration en direct
+
+Préparer la banque avec le README avant la séance. Exécuter le notebook jusqu’à la section 12. Modifier uniquement rapport de 20 à 5 et relancer la cellule de coût. Les montants deviennent 47,8 et 298 pour 1 000. Relancer la cellule suivante. Une nouvelle copie reçoit une tache à x = 61. Sur cette machine, A donne 0,00825 et accepte, B donne 0,70531 et alerte, la moyenne donne 0,16737 et accepte. Expliquer la dilution du signal. Pour un nouvel emplacement proposé par l’enseignante, modifier x dans la copie uniquement. Aucun recalage, aucun nouvel accès au test.

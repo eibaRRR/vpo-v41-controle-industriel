@@ -1,8 +1,33 @@
-/.data/
-/.venv/
-/VPO_Projets_Groupe_2.pdf
-/V41_Feuille_de_route.docx
-/V41_Rendu.zip
+# Dependencies and virtualenvs
+node_modules/
+.venv/
 __pycache__/
-*.py[cod]
+*.pyc
 .ipynb_checkpoints/
+
+# Large local artefacts kept outside the repository
+audit_V41/
+data/
+.data/
+presentation/deck/node_modules/
+presentation/deck/dist/
+*.zip
+V41_Rendu.zip
+V41_Feuille_de_route.docx
+VPO_Projets_Groupe_2.pdf
+PROMPT_CODEX_ASTRA_6.3_ORCHESTRATEUR_V41.md
+
+# Build outputs and test reports
+dashboard/dist/
+dashboard/.vite/
+.playwright-mcp/
+*.log
+test-results/
+playwright-report/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/

@@ -1,0 +1,15 @@
+Accès du 14 décembre 2026
+Énoncé local EMSI Tanger, VPO_Projets_Groupe_2.pdf, pages 3, 6 et 18.
+VisA, Zou et al., Amazon Science, catégorie candle. Données sous CC BY 4.0.
+https://creativecommons.org/licenses/by/4.0/
+https://github.com/amazon-science/spot-diff
+https://amazon-visual-anomaly.s3.us-west-2.amazonaws.com/VisA_20220922.tar
+https://github.com/amazon-science/spot-diff/blob/main/split_csv/1cls.csv
+Accès raw.githubusercontent.com en échec, curl 28 après 30 s. Fichier du dépôt obtenu via jsDelivr.
+https://cdn.jsdelivr.net/gh/amazon-science/spot-diff@main/split_csv/1cls.csv
+SHA-256 1cls.csv a48557e6033318cb90556f706196bc9d247a776a23ea51aecee5a80dd0332995
+Modifications des images pour présentation et analyse : redimensionnement, montage, cadres des masques et points sombres synthétiques sur copies de développement.
+https://github.com/pytorch/vision (code torchvision, BSD 3 clauses)
+https://download.pytorch.org/models/resnet18-f37072fd.pth
+SHA-256 f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec
+Poids ImageNet-1K V1 non redistribués. Consulter les conditions des données et des poids avant réutilisation.

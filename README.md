@@ -1,46 +1,65 @@
 # V41 · Contrôle industriel avec coûts d’erreur différents
 
-Sur VisA `candle`, un histogramme de couleur global et un score local conduisent à des décisions différentes pour une même image. Au P95, le score local fait 3 fausses alertes et manque 98 défauts sur le test officiel de 200 images. Le score global fait 7 fausses alertes et manque les 100 défauts. L’analyse chiffre le coût de ces erreurs et montre à quel point la fréquence des défauts change ce coût.
+Maaroufi Rabie, projet individuel, EMSI Tanger, 5e année IIR, groupe 2. Le notebook exécuté et les onze pages de presentation/slides.pdf se lisent sans téléchargement. Les notes et questions d’oral se trouvent dans presentation/.
 
-L’unité de décision est l’image inspectée, qui peut contenir plusieurs bougies. Le notebook prend donc la prévalence au niveau image.
+## Installation sous Windows
 
-## Relancer
+Depuis la racine décompressée, utiliser Python 3.11.9 et conserver les fins de ligne originales des fichiers signés. Les versions directes utilisées figurent dans requirements.txt. Les roues CPU de PyTorch sont disponibles sur l’index indiqué.
 
-Depuis la racine du dépôt, créer un environnement Python 3.11 et y installer les dépendances. L’exécution vérifiée utilise Python 3.11.9.
-
-```text
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
-python scripts/prepare_data.py
-python scripts/execute_notebook.py
-python scripts/audit_results.py --results .data/notebook --data-dir .data/visa
+python -m unittest discover tests
+python -m src.notebook
 ```
 
-La préparation récupère le split officiel épinglé et le segment `candle` du TAR public d’Amazon (environ 129 Mo). Si le TAR complet est déjà disponible, utiliser `python scripts/prepare_data.py --archive CHEMIN_DU_TAR`. Le script vérifie les 1 100 images et les 100 masques par SHA-256, répare les fichiers altérés et reconstitue le manifeste. [Manifeste de répartition](results/split.csv) · [Empreintes VisA](results/visa_sha256.csv)
+La dernière commande reconstruit notebook.ipynb depuis src/notebook.py et exécute toutes les cellules dans un noyau neuf. Elle recalcule les tableaux à partir des prédictions figées. Sans banque locale, la démonstration synthétique facultative est ignorée. On peut aussi ouvrir le notebook existant dans VS Code avec le noyau de cet environnement. Pour conserver les sorties initiales, travailler sur une copie.
 
-Le notebook peut s’ouvrir dans un éditeur compatible Jupyter avec le même environnement. En ligne de commande, le notebook réexécuté est écrit dans `.data/notebook_reexecute.ipynb`. Pour refaire les calculs sans ouvrir de notebook :
+## Reproduire depuis les pixels
 
-```text
-python -m v41.replay
-python scripts/audit_results.py --results .data/rejeu
+```powershell
+python -m src.replay
 ```
 
-Le rejeu recalcule les seuils sur la validation puis évalue avec les seuils originaux du gel. Les sorties du premier passage restent dans `results`. Les durées du rejeu dépendent de la machine.
+Cette commande crée un dossier neuf reproduction/ et refuse de l’écraser. Elle récupère les données, reconstruit les lots, vérifie les empreintes, exécute le pilote, reconstruit les banques et contrôle les seuils avant de reprendre les valeurs gelées. Puis viennent l’évaluation, le contre-calcul, les figures et le notebook. Les temps dépendent du processeur. Une différence numérique de calibration bloque la validation stricte de tests/audit.py si elle dépasse 1e-10. Ne pas remplacer le gel pour corriger un écart. Pour répéter, partir d’une nouvelle extraction. Le rapport original correspond à une seule évaluation officielle.
 
-## Protocole
+Pour préparer uniquement la démonstration sur la machine de soutenance sans recalculer le test, exécuter dans une copie du dépôt les commandes suivantes.
 
-- Le split officiel fournit 900 normales d’apprentissage, dont 180 réservées à la validation avec la graine 42. Les 720 restantes fournissent la référence des deux scores. Le test officiel contient 100 normales et 100 anomalies.
-- Les trois seuils P90/P95/P99 viennent exclusivement des scores des normales de validation. Le [tag protocole-v41](https://github.com/eibaRRR/vpo-v41-controle-industriel/tree/protocole-v41) identifie le code, les seuils numériques et les hypothèses enregistrés avant le test.
-- Les coûts relatifs 2, 5 et 20 et les prévalences de 1 % et 5 % sont des hypothèses fixées pour l’étude. Le cahier des charges donne le nombre de valeurs et l’annonce de l’enseignante reste la référence pour la remise.
-- L’extension simule une revue parfaite dans la zone P90–P99 autour du P95, à 0,30 unité par revue. Le plafond de 10 % est appliqué au lot officiel. Toutes les candidates y tiennent dans le budget. La projection du taux de revue global atteint 10,89 % à 1 % de prévalence et 10,45 % à 5 %. Ces coûts global-oracle sont des projections du lot officiel. Un plafond strict en production doit être réappliqué au lot reçu.
+```powershell
+python -m src.data
+python -m src.check
+python -m src.calibrate
+python -m src.notebook
+```
 
-## Fichiers à consulter
+Une fois la banque et les poids en cache, la démo fonctionne hors ligne. Pour regénérer le PDF sous Windows avec Arial, lancer `python presentation/build.py` après préparation des images. Pour contrôler les chiffres indépendamment après téléchargement de 1cls.csv, lancer `python tests/audit.py`.
 
-- [Notebook exécuté](notebook.ipynb) et [préparation de l’oral](docs/presentation.md).
-- [Coûts automatiques](results/costs.csv), [coûts avec revue oracle](results/review_costs.csv) et [cas examinés](results/cases.csv).
-- [Mesures du premier passage](results/resources.json) et [audit des tâches](docs/audit.md). Le temps couvre le calcul conjoint des trois scores, lecture d’image incluse. Il varie selon la machine.
+## Données et périmètre
 
-## Sources et aide
+[VisA, Amazon Science](https://github.com/amazon-science/spot-diff), données [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Le script récupère l’archive VisA_20220922.tar d’environ 1,93 Go et split_csv/1cls.csv via jsDelivr. En cas de difficulté, placer les fichiers originaux sous data/VisA.tar et data/1cls.csv, puis reprendre la préparation. Voir data_sources.txt pour les liens et empreintes. Seules les images candle sont extraites. Les masques des anomalies sont lus dans l’archive pour l’analyse finale. Les normales n’ont pas besoin de masque. Les figures adaptent les images par réduction, assemblage, annotations et ajout de taches sur copies du pilote.
 
-VisA est publié par Yang Zou, Jongheon Jeong, Latha Pemula, Dongqing Zhang et Onkar Dabeer. Les images et les masques sont sous licence CC BY 4.0. Le code du projet utilise l’archive et le partitionnement officiels. Les scores sont des statistiques RGB de référence, sans modèle préentraîné. [Article et dépôt des auteurs](https://github.com/amazon-science/spot-diff) · [Archive et licence](https://registry.opendata.aws/visa/).
+Les 900 normales donnent 720 références et 180 normales de validation. L’échange de deux identifiants après tirage est documenté dans docs/DECISIONS.md. Le test conserve 100 normales et 100 anomalies. Voir docs/REVIEW_FINAL.md pour les ressemblances entre lots. Le YAML signé conserve les paramètres et les empreintes du code utilisé avant le test. Ne pas lancer src.freeze sur le dépôt signé.
 
-Codex et ses sous-agents ont aidé à planifier, écrire et auditer le code ainsi qu’à rédiger le notebook. Les données et les sorties du test viennent de l’exécution décrite ci-dessus.
+## Lire les résultats
+
+- predictions_test.csv contient les scores bruts. metrics_by_threshold.csv et recall.csv séparent les comptes du test des scénarios pondérés de cost_scenarios.csv. B_mean est l’ablation.
+- human_zone.csv distingue le test à 50 % et les deux mélanges simulés. Les taux sont des fractions et les coûts s’entendent par inspection. La personne simulée ne se trompe jamais.
+- errors.csv conserve chaque erreur de chaque politique. cases.csv décrit les dix cas étudiés. Les planches annexe regroupent les images concernées.
+- timing.csv rapporte des millisecondes après cinq échauffements, hors chargement et redimensionnement. Intel Core Ultra 7 155H, 4 fils CPU PyTorch, 31,6 Gio de RAM, circuit Intel Arc inutilisé. Voir resources.csv pour les octets exacts et la mémoire résidente après calcul.
+
+**Réutilisation et IA.** Codex a rédigé et exécuté le code et produit les supports avec les bibliothèques listées. ResNet-18 torchvision IMAGENET1K_V1 reste figé. On ne peut exclure un recouvrement du préentraînement avec le domaine étudié. Les scripts ne transmettent pas les images à un service d’inférence. Aucun corpus complet, poids ou environnement Python dans le dépôt.
+
+Pour reconstruire le ZIP depuis la racine, exécuter `python -m src.package`. Cette commande remplace l’archive de même nom et contrôle son intégrité, le gel et les cellules exécutées.
+
+## Interface interactive (dashboard)
+
+Le dossier `dashboard/` contient le rapport interactif React 19 + Vite 6 + Tailwind CSS 4 présenté à la soutenance. Il ne réexécute ni le modèle ni le notebook : il charge `public/data.json` (copie des CSV de `results/`) et les images de `public/assets/` pour réévaluer les 200 scores figés, reclasser les politiques de coût, rejouer 5 000 produits et explorer les cas d’erreur.
+
+```powershell
+cd dashboard
+npm install
+npm run dev
+```
+
+Prérequis : Node.js 20.11 ou plus récent. Pour la version de production : `npm run build` puis `npm run preview`. Les tests du tableau de bord se lancent avec `npm test`. Pour régénérer `public/data.json` et `public/assets/` depuis `results/` et `data/VisA.tar` (Python 3 avec `numpy` et `Pillow`) : `python scripts/build_data.py` depuis `dashboard/`. Le détail des sections, des formats CSV acceptés et des limites est dans `dashboard/README.md`.

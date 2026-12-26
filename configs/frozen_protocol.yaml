@@ -1,0 +1,61 @@
+mission: V41, VisA candle, 1cls.csv
+seed: 42
+lots: 720 normales, 180 normales de validation après échange 0130 contre 0929, tout
+  le test officiel
+entrée: RGB 224x224 bilinéaire Pillow sans recadrage, intensités divisées par 255
+A_baseline: 16 classes uniformes par canal sur [0,1] en fréquences puis moyenne et
+  écart type population des différences absolues entre voisins sur chacun des deux
+  axes du gris moyen RGB. Distance euclidienne minimale aux 720 descripteurs.
+B_local: ResNet18 IMAGENET1K_V1 torchvision eval CPU 4 fils, centrage ImageNet [0.485,0.456,0.406]
+  et échelles [0.229,0.224,0.225], jusqu’à layer2 inclus. Moyenne 3x3 pas 1 padding
+  1, normalisation L2 par site. Banque de 12 sites par image tirés uniformément sans
+  remise par PCG64(42) en ordre du manifeste. Pour chacun des 784 sites, racine de
+  max(0,2-2 max produit scalaire). Moyenne des 5 plus grandes distances.
+B_mean: même banque et mêmes distances que B_local, moyenne des 784 au lieu des 5
+  plus grandes
+décision: alerte si score strictement supérieur au percentile linéaire des normales
+  de validation, P90 P95 P97.5 P99, référence P95
+scénarios:
+  C_FP: 1
+  C_FN:
+  - 1
+  - 5
+  - 20
+  pi:
+  - 0.01
+  - 0.1
+mesures: anomalie positive, FP/(FP+TN), FN/(FN+TP), rappel 1-FNR, précision TP/(TP+FP)
+  ou indéfinie, AUROC et AP sklearn, coût unitaire pi*FNR*C_FN+(1-pi)*FPR*C_FP et
+  fois 1000
+revue: B_local dans [P90,P99], tri décroissant stable en ordre CSV, plafond entier
+  de 15% du lot, P95 sinon, humain parfait. Coût résiduel plus fraction revue fois
+  0.2, variantes 0.05 et 0.5. Comptes bruts sur lot officiel et simulation séparée
+  par répétition de chaque normale 99 ou 90 fois et anomalie 1 ou 10 fois pour les
+  deux prévalences, plafond recalculé sur 10000.
+temps: cinq échauffements de validation, médiane et P90 par image hors lecture et
+  redimensionnement, distances et extraction séparées
+analyse: toutes les erreurs conservées, dix premières erreurs B P95 dans l’ordre officiel
+  puis cas proches si nécessaire
+seuils:
+  A_baseline:
+    P90: 0.04273715130984783
+    P95: 0.049089620448648896
+    P97.5: 0.05548867331817748
+    P99: 0.07189718417823318
+  B_local:
+    P90: 0.45097081661224364
+    P95: 0.4803047925233841
+    P97.5: 0.4903853848576546
+    P99: 0.519754787683487
+  B_mean:
+    P90: 0.17056400328874588
+    P95: 0.1722426913678646
+    P97.5: 0.1743595503270626
+    P99: 0.17744531378149986
+horodatage: '2026-12-14T12:18:34.235842+00:00'
+fichiers:
+  src/data.py: 2d0e2b5cfcdbb3f5c4727c122510b35a4c816af17aed51366f3976e16115bdb3
+  src/features.py: ab89150992cda9bfc5df75f966bd5f518851975922d3cacc0add0e71eb7b5c78
+  src/calibrate.py: 809b9897a2e4cebf3a68611b2373616d000c49b0dfc6eafd80576c2ecc11107c
+  splits_manifest.csv: bf556cc1420f8d7947552eadd739c6de66cc2655932f8dcfcfab6e8c1156738f
+  configs/design.yaml: cf70acfcd5c2085bb4d01004067ebd764090a7410997be9a21ede4e46a159007
