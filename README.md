@@ -1,6 +1,14 @@
 # V41 · Contrôle industriel avec coûts d’erreur différents
 
-Maaroufi Rabie, projet individuel, EMSI Tanger, 5e année IIR, groupe 2. Le notebook exécuté et les onze pages de presentation/slides.pdf se lisent sans téléchargement. Les notes et questions d’oral se trouvent dans presentation/.
+Maaroufi Rabie, projet individuel, EMSI Tanger, 5e année IIR, groupe 2. La distribution complète ajoute le rapport PDF, la présentation et le PPTX ; l’archive source contient le code, le notebook exécuté, les configurations, les tests, la documentation, les fichiers de dépendances et le manifeste de découpage. Les notes et questions d’oral se trouvent dans presentation/.
+
+## Prérequis à installer
+
+- Python 3.11.9 : `python -m pip install -r requirements.txt` (les roues CPU de PyTorch sont disponibles sur l’index indiqué dans le fichier).
+- Node.js 20.11 ou plus récent avec npm : dans `dashboard/` puis dans `presentation/deck/`, lancer `npm install`. Les versions sont fixées par `package.json` et `package-lock.json` ; aucun `node_modules` n’est fourni.
+- LaTeX, pour recompiler le rapport à partir de ses sources : MiKTeX ou TeX Live avec `pdflatex`, `bibtex` et les paquets chargés par `preambule.tex` et `rapportCS.cls` (notamment `lmodern`, `siunitx`, `tikz`, `wallpaper`, `fancyhdr`, `hyperref`, `titlesec` et `caption`).
+
+Les environnements Python, `node_modules`, les distributions, les données brutes et les fichiers temporaires ne sont pas inclus dans l’archive.
 
 ## Installation sous Windows
 
@@ -14,7 +22,7 @@ python -m unittest discover tests
 python -m src.notebook
 ```
 
-La dernière commande reconstruit notebook.ipynb depuis src/notebook.py et exécute toutes les cellules dans un noyau neuf. Elle recalcule les tableaux à partir des prédictions figées. Sans banque locale, la démonstration synthétique facultative est ignorée. On peut aussi ouvrir le notebook existant dans VS Code avec le noyau de cet environnement. Pour conserver les sorties initiales, travailler sur une copie.
+La dernière commande reconstruit notebook.ipynb depuis src/notebook.py et exécute toutes les cellules dans un noyau neuf. Elle recalcule les tableaux à partir des prédictions figées. Sans banque locale, la démonstration synthétique facultative est ignorée. On peut aussi ouvrir le notebook existant dans VS Code avec le noyau de cet environnement. Pour conserver les sorties initiales, travailler sur une copie. L’archive source contient le notebook exécuté `notebook.ipynb`, mais pas les fichiers séparés de résultats, de figures, d’images ou d’assets, ni les sources LaTeX : les résultats, figures et assets se régénèrent avec les commandes ci-dessous à partir des données VisA, et les sources LaTeX du rapport sont fournies séparément.
 
 ## Reproduire depuis les pixels
 
@@ -30,6 +38,8 @@ Pour préparer uniquement la démonstration sur la machine de soutenance sans re
 python -m src.data
 python -m src.check
 python -m src.calibrate
+python -m src.plots
+python -m src.gallery
 python -m src.notebook
 ```
 
@@ -50,7 +60,7 @@ Les 900 normales donnent 720 références et 180 normales de validation. L’éc
 
 **Réutilisation et IA.** Codex a rédigé et exécuté le code et produit les supports avec les bibliothèques listées. ResNet-18 torchvision IMAGENET1K_V1 reste figé. On ne peut exclure un recouvrement du préentraînement avec le domaine étudié. Les scripts ne transmettent pas les images à un service d’inférence. Aucun corpus complet, poids ou environnement Python dans le dépôt.
 
-Pour reconstruire le ZIP depuis la racine, exécuter `python -m src.package`. Cette commande remplace l’archive de même nom et contrôle son intégrité, le gel et les cellules exécutées.
+Pour reconstruire l’archive source depuis la racine, exécuter `python -m src.package`. Elle produit `VPO_G2_Maaroufi_Rabie_V41_Source.zip`, vérifie son intégrité, le gel du protocole et la taille sous 10 Mo. Elle contient le code, les configurations, les tests, la documentation, les fichiers de dépendances, le manifeste de découpage et le notebook exécuté ; elle exclut les résultats, figures, images, assets, sources LaTeX, PDF, PPTX, données brutes, dépendances installées et fichiers temporaires.
 
 ## Interface interactive (dashboard)
 

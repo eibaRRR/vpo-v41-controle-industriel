@@ -44,7 +44,23 @@ export function Reveal({ children, className = '', delay = 0, y = 8, once = true
   );
 }
 
-export function SectionHead({ id, plate, kicker, title, lead, children }) {
+export function EnClair({ sentences = [], className = '' }) {
+  if (!sentences.length) return null;
+  return (
+    <div className={`max-w-[860px] rounded-lg border border-line bg-panel-2 px-5 py-4 ${className}`}>
+      <p className="m-0 text-[11.5px] font-medium uppercase tracking-[0.08em] text-dim">En clair</p>
+      <div className="mt-2 space-y-1.5">
+        {sentences.map((sentence) => (
+          <p key={sentence} className="m-0 text-[15.5px] leading-[1.7] text-cream">
+            {sentence}
+          </p>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function SectionHead({ id, plate, kicker, title, sentences = [], children }) {
   return (
     <header className="mb-8 border-t border-line pt-5">
       <p className="m-0 flex flex-wrap items-baseline gap-x-2 text-[12.5px] text-dim">
@@ -58,7 +74,7 @@ export function SectionHead({ id, plate, kicker, title, lead, children }) {
       >
         {title}
       </h2>
-      {lead ? <p className="m-0 mt-3 max-w-[700px] text-[14.5px] leading-[1.65] text-muted">{lead}</p> : null}
+      <EnClair sentences={sentences} className="mt-5" />
       {children}
     </header>
   );

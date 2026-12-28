@@ -98,8 +98,8 @@ export default function TimingSection({ data, timing }) {
             </ul>
 
             <p className="m-0 mt-5 text-[12px] leading-relaxed text-dim">
-              Médiane et 90e percentile après cinq échauffements, extraction des caractéristiques jusqu’au score final, hors
-              lecture disque et redimensionnement. B_local et B_mean partagent exactement la même extraction.
+              Médiane et P90 après cinq échauffements, extraction et score compris, hors lecture disque et redimensionnement.
+              B_local et B_mean partagent la même extraction.
             </p>
           </Panel>
 
@@ -148,7 +148,7 @@ export default function TimingSection({ data, timing }) {
               <div>
                 <span className="block text-[12px] text-dim">Rapport B / A</span>
                 <span className="mt-1 block text-[12.5px] leading-relaxed text-muted">
-                  B_mean coûte plus cher : {fmt2(chainB)} ms par image sur ce processeur, extraction et score compris.
+                  B coûte plus cher : {fmt2(chainB)} ms par image sur ce processeur, extraction et score compris.
                 </span>
               </div>
               <strong className="shrink-0 text-[30px] font-semibold leading-none tracking-[-0.025em] text-cream">
@@ -204,12 +204,11 @@ export default function TimingSection({ data, timing }) {
           ) : null}
 
           <Callout>
-            <strong>Le prix de la qualité.</strong> {ratioLabel} plus de calcul que la texture classique, pour un AUROC qui
-            passe de {fmt3(baseP95.AUROC_image)} à {fmt3(meanP95.AUROC_image)} et un AP de {fmt3(baseP95.AP_image)} à{' '}
+            <strong>Le prix de la qualité.</strong> {ratioLabel} plus de calcul que A_baseline, pour un AUROC de{' '}
+            {fmt3(baseP95.AUROC_image)} à {fmt3(meanP95.AUROC_image)} et un AP de {fmt3(baseP95.AP_image)} à{' '}
             {fmt3(meanP95.AP_image)}.
-            {resources ? ` La banque B tient dans ${formatBytes(resources.B_bytes)} : aucun GPU n’est nécessaire.` : ''} En
-            revanche, ResNet-18 est préentraîné sur ImageNet-1K, un recouvrement de catégories ou d’images reste possible ; le
-            protocole ne le mesure pas.
+            {resources ? ` La banque B tient dans ${formatBytes(resources.B_bytes)}, sans GPU.` : ''} ResNet-18 reste
+            préentraîné sur ImageNet-1K : un recouvrement avec VisA reste possible.
           </Callout>
         </Panel>
       </Reveal>

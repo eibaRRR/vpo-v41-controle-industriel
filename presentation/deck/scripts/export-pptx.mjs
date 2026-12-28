@@ -29,7 +29,18 @@ function loadPlaywright() {
     // Playwright n'est pas une dépendance du deck : repli sur l'installation globale.
   }
   const global = createRequire(
-    'C:/Users/eibar/AppData/Roaming/npm/node_modules/@playwright/mcp/node_modules/playwright/package.json',
+    path.join(
+      os.homedir(),
+      'AppData',
+      'Roaming',
+      'npm',
+      'node_modules',
+      '@playwright',
+      'mcp',
+      'node_modules',
+      'playwright',
+      'package.json',
+    ),
   );
   return global('playwright');
 }
@@ -37,7 +48,15 @@ function loadPlaywright() {
 function findChrome() {
   const candidates = [
     process.env.CHROME_PATH,
-    'C:/Users/eibar/AppData/Local/ms-playwright/chromium-1259/chrome-win64/chrome.exe',
+    path.join(
+      os.homedir(),
+      'AppData',
+      'Local',
+      'ms-playwright',
+      'chromium-1259',
+      'chrome-win64',
+      'chrome.exe',
+    ),
   ].filter(Boolean);
   return candidates.find((candidate) => fs.existsSync(candidate));
 }

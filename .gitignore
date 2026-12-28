@@ -31,3 +31,9 @@ Thumbs.db
 desktop.ini
 .idea/
 .vscode/
+
+# Local working artefacts not part of the published project
+Template PFA/
+V41_soutenance.src.html
+V41_soutenance_8slides.pdf
+V41_soutenance_8slides.pptx

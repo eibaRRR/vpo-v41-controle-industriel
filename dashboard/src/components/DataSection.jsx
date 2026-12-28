@@ -56,10 +56,10 @@ function SplitFlow({ splits = {}, seed }) {
           fg: 'var(--color-sage)',
         },
       ],
-      caption: `${fmtPct(share(learning, officialTrain) / 100, 0)} pour les banques A et B, ${fmtPct(
+      caption: `${fmtPct(share(learning, officialTrain) / 100, 0)} pour les banques, ${fmtPct(
         share(validation, officialTrain) / 100,
         0
-      )} pour calibrer les seuils. Tirage PCG64, graine ${seed ?? '—'}, sans remise.`,
+      )} pour la validation. Tirage sans remise, graine ${seed ?? '—'}.`,
     },
     {
       title: 'Test officiel',
@@ -86,7 +86,7 @@ function SplitFlow({ splits = {}, seed }) {
       caption: `Test équilibré ${fmtPct(share(testNormal, officialTest) / 100, 0)} / ${fmtPct(
         share(testAnomaly, officialTest) / 100,
         0
-      )} : pratique pour comparer les méthodes, mais la précision observée n’est pas transposable telle quelle en usine.`,
+      )} : la précision observée ne se transpose pas telle quelle en usine.`,
     },
   ];
 
@@ -106,10 +106,10 @@ function SplitFlow({ splits = {}, seed }) {
         </div>
       ))}
       <p className="m-0 border-t border-line-soft pt-4 text-[12.5px] leading-relaxed text-muted">
-        <span className="font-medium text-cream">Échange préventif avant gel.</span>{' '}
+        <span className="font-medium text-cream">Échange préventif.</span>{' '}
         <span className="font-mono text-[12px] text-cream">Normal_0130</span> → banques,{' '}
         <span className="font-mono text-[12px] text-cream">Normal_0929</span> → validation : deux prises quasi identiques
-        réparties de part et d’autre, séparées avant de figer les seuils.
+        séparées avant le gel.
       </p>
     </div>
   );
@@ -132,8 +132,8 @@ function NearAudit({ near, totalImages }) {
         </div>
       </dl>
       <p className="m-0 mt-3.5 text-[12.5px] leading-relaxed text-muted">
-        Audit perceptuel sur les {fmt0(totalImages)} images : pHash DCT 32 × 32, 63 coefficients, distance de Hamming ≤ 4.
-        Après le gel, {closeLabel} {closeVerb} encore la frontière du test officiel ; elles sont documentées, sans exclusion.
+        Audit perceptuel sur les {fmt0(totalImages)} images (pHash, Hamming ≤ 4). Après le gel, {closeLabel} {closeVerb}{' '}
+        encore la frontière du test, sans exclusion.
       </p>
       <ul className="m-0 mt-3 list-none p-0">
         {close.map((pair) => (
@@ -343,10 +343,9 @@ function PilotLab({ data }) {
         </div>
 
         <p className="m-0 mt-4 text-[12.5px] leading-relaxed text-muted">
-          Sur la copie, <strong className="font-medium text-cream">B_local bondit</strong> car la tache locale crée un écart
-          net sur quelques sites ; <strong className="font-medium text-cream">A_baseline ne bouge presque pas</strong>, ses
-          histogrammes et sa texture moyenne diluant {defect.width} pixels dans {defect.imageSize} × {defect.imageSize}. B_mean,
-          moyenne sur 784 sites, reste lui aussi sous son seuil {referenceName}. Repère gris : score original ; repère sombre : seuil {referenceName}.
+          Sur la copie, <strong className="font-medium text-cream">B_local bondit</strong> : la tache crée un écart net sur
+          quelques sites. <strong className="font-medium text-cream">A_baseline et B_mean restent sous leur seuil</strong>,
+          car {defect.width} pixels se diluent dans l’image. Trait gris : score original · trait sombre : seuil {referenceName}.
         </p>
       </div>
     </div>
@@ -366,9 +365,7 @@ export default function DataSection({ data }) {
         <Reveal>
           <Panel className="h-full p-5 sm:p-6">
             <header className="mb-5 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-              <h3 className="m-0 text-[17px] font-semibold tracking-[-0.01em] text-cream">
-                Un tirage, deux échanges, aucun regard sur le test.
-              </h3>
+              <h3 className="m-0 text-[17px] font-semibold tracking-[-0.01em] text-cream">Répartition des images</h3>
               <span className="font-mono text-[11.5px] text-dim">PCG64 · graine {data.meta?.seed ?? '—'}</span>
             </header>
             <SplitFlow splits={splits} seed={data.meta?.seed} />
@@ -377,8 +374,8 @@ export default function DataSection({ data }) {
         <Reveal delay={0.06}>
           <Panel className="h-full p-5 sm:p-6">
             <header className="mb-4">
-              <h3 className="m-0 text-[17px] font-semibold tracking-[-0.01em] text-cream">Audit perceptuel</h3>
-              <p className="m-0 mt-1 text-[12.5px] text-dim">Ce que le hasard ne voit pas.</p>
+              <h3 className="m-0 text-[17px] font-semibold tracking-[-0.01em] text-cream">Paires quasi identiques</h3>
+              <p className="m-0 mt-1 text-[12.5px] text-dim">Audit perceptuel</p>
             </header>
             <NearAudit near={near} totalImages={totalImages} />
           </Panel>
@@ -395,8 +392,7 @@ export default function DataSection({ data }) {
               <p className="m-0 mt-1 text-[12.5px] text-dim">Pilote de validation</p>
             </div>
             <p className="m-0 max-w-[420px] text-[12.5px] leading-relaxed text-muted">
-              Avant de calibrer quoi que ce soit, une tache sombre est ajoutée sur une copie. Cliquez sur une image et
-              comparez l’originale à la copie.
+              Une tache sombre est ajoutée sur une copie : cliquez une image pour comparer l’originale et la copie.
             </p>
           </header>
           <PilotLab data={data} />

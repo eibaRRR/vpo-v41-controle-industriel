@@ -48,8 +48,8 @@ export default function ReviewSection({ data }) {
               <span className="font-mono text-[13px] text-dim">/ {totalCount}</span>
             </div>
             <p className="m-0 mt-2.5 text-[12.5px] leading-relaxed text-muted">
-              La revue humaine réduit la facture dans {savingCount} combinaisons sur {totalCount}, avec un inspecteur supposé
-              infaillible et un plafond de {capLabel} du lot.
+              La revue réduit la facture dans {savingCount} combinaisons sur {totalCount}, avec un inspecteur parfait et un
+              plafond de {capLabel} du lot.
             </p>
           </div>
           <div className="rounded-lg border border-line bg-white p-5">
@@ -61,7 +61,7 @@ export default function ReviewSection({ data }) {
               <span className="font-mono text-[13px] text-dim">du lot</span>
             </div>
             <p className="m-0 mt-2.5 text-[12.5px] leading-relaxed text-muted">
-              {fmt0(source.reviewed)} produits revus sur {fmt0(source.N)} à {fmtPct(row.pi, 0)} de défauts. Zone d’incertitude
+              À {fmtPct(row.pi, 0)} de défauts, {fmt0(source.reviewed)} produits sur {fmt0(source.N)} sont revus. Zone
               B_local [P90, P99], tri par score décroissant.
             </p>
           </div>
@@ -74,8 +74,8 @@ export default function ReviewSection({ data }) {
               <span className="font-mono text-[13px] text-dim">/ {totalCount}</span>
             </div>
             <p className="m-0 mt-2.5 text-[12.5px] leading-relaxed text-muted">
-              Au tarif {expensiveFeeLabel} par contrôle, la revue coûte plus cher que l’absence de revue dans{' '}
-              {losingAtExpensive} combinaisons sur {rows.length}. Le tarif de l’inspection est décisif.
+              Au tarif {expensiveFeeLabel}, la revue coûte plus cher que l’absence de revue dans {losingAtExpensive}{' '}
+              combinaisons sur {rows.length}. Le tarif est décisif.
             </p>
           </div>
         </div>
@@ -86,9 +86,8 @@ export default function ReviewSection({ data }) {
           <div className="border-b border-line px-5 py-4 sm:px-6">
             <p className="m-0 text-[12.5px] text-dim">Revue humaine simulée · B_local {refName} hors zone</p>
             <p className="m-0 mt-2 max-w-[820px] text-[13px] leading-relaxed text-muted">
-              Un inspecteur parfait révise les produits dont le score B_local tombe entre P90 et P99, dans la limite de{' '}
-              {capLabel} du lot ; les scores au-dessus de P99 restent des alertes automatiques, les autres sont acceptés.
-              Choisissez la prévalence, la pénalité et le tarif d’un contrôle.
+              Un inspecteur parfait révise les scores B_local de la zone [P90, P99], dans la limite de {capLabel} du lot ;
+              au-dessus de P99, alerte automatique ; ailleurs, accepté. Choisissez prévalence, pénalité et tarif.
             </p>
           </div>
 
@@ -163,9 +162,8 @@ export default function ReviewSection({ data }) {
               </div>
 
               <p className="m-0 mt-3 text-[12.5px] leading-relaxed text-muted">
-                À {fmtPct(row.pi, 0)} de défauts et ×{row.ratio}, la revue automatique laisse {fmt0(source.FP)} fausse(s)
-                alerte(s) et {fmt0(source.FN)} défaut(s) manqué(s) après contrôle. La couverture automatique hors zone atteint{' '}
-                {fmtPct(source.auto_coverage, 1)}.
+                À {fmtPct(row.pi, 0)} de défauts et ×{row.ratio}, la revue laisse {fmt0(source.FP)} fausse(s) alerte(s) et{' '}
+                {fmt0(source.FN)} défaut(s) manqué(s) après contrôle.
               </p>
             </div>
 
@@ -322,8 +320,7 @@ export default function ReviewSection({ data }) {
             </div>
             <p className="m-0 mt-3 max-w-[820px] text-[12.5px] leading-relaxed text-muted">
               <strong className="font-medium text-cream">Une borne optimiste.</strong> L’inspecteur est supposé parfait et la
-              revue n’est jamais saturée au-delà de {capLabel} du lot. Dans la réalité, un contrôle humain a ses propres erreurs et
-              son propre coût de mobilisation : ces chiffres montrent un potentiel, pas une promesse opérationnelle.
+              revue n’est jamais saturée : ces chiffres montrent un potentiel, pas une promesse opérationnelle.
             </p>
           </div>
         </Panel>

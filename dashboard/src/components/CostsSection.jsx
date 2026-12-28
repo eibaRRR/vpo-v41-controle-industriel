@@ -43,14 +43,6 @@ export default function CostsSection({ data }) {
   const policyCount = policies.length;
   const scenarioCount = matrix.scenarios.length;
   const totalCosts = policyCount * scenarioCount;
-  const winnersText = METHOD_KEYS.map((key) => {
-    const won = matrix.scenarios.filter((scenario) => scenario.bestMethod === key);
-    if (!won.length) return null;
-    const where = won.map((scenario) => `${scenario.piLabel} ${scenario.ratioLabel}`).join(', ');
-    return `${key} en remporte ${won.length} (${where})`;
-  })
-    .filter(Boolean)
-    .join(' ; ');
   const scenarioPis = [...new Set(matrix.scenarios.map((scenario) => scenario.piLabel))];
   const scenarioRatios = [...new Set(matrix.scenarios.map((scenario) => scenario.ratioLabel))];
 
@@ -68,10 +60,9 @@ export default function CostsSection({ data }) {
               Le coût d’une erreur n’est pas symétrique.
             </h3>
             <p className="m-0 mt-2 max-w-[780px] text-[13px] leading-relaxed text-muted">
-              Coût attendu pour 1 000 inspections :{' '}
-              <span className="font-mono text-[12.5px] text-cream">1 000 × [π × FNR × C_FN + (1 − π) × FPR × 1]</span>.
-              Réglez la prévalence, la pénalité d’un défaut manqué et la politique : les {fmt0(policyCount)} combinaisons
-              méthode × percentile sont reclassées en direct.
+              Coût pour 1 000 inspections :{' '}
+              <span className="font-mono text-[12.5px] text-cream">1 000 × [π × FNR × C_FN + (1 − π) × FPR]</span>. Réglez
+              prévalence et pénalité : les {fmt0(policyCount)} politiques sont reclassées en direct.
             </p>
           </div>
 
@@ -252,8 +243,7 @@ export default function CostsSection({ data }) {
                 })}
               </ol>
               <p className="m-0 mt-3 text-[12px] leading-relaxed text-dim">
-                Chaque barre est proportionnelle au coût attendu pour 1 000 inspections. La ligne surlignée est la
-                politique sélectionnée.
+                Barres proportionnelles au coût attendu pour 1 000 inspections.
               </p>
             </div>
           </div>
@@ -378,13 +368,10 @@ export default function CostsSection({ data }) {
 
           <div className="mt-4 flex flex-wrap items-start justify-between gap-x-8 gap-y-2">
             <p className="m-0 max-w-[640px] text-[12.5px] leading-relaxed text-muted">
-              <strong className="font-medium text-cream">Le gagnant dépend du contexte.</strong>{' '}
-              {winnersText ? `Sur les ${scenarioCount} scénarios archivés, ${winnersText}.` : null} B_local l’emporte quand les
-              fausses alertes pèsent lourd, B_mean dès qu’un défaut manqué coûte cher.
-              {wins.A_baseline === 0
-                ? ' A_baseline ne gagne aucun scénario.'
-                : ` A_baseline en gagne ${wins.A_baseline}.`}{' '}
-              Cliquez une colonne ou une cellule pour recharger le laboratoire ci-dessus.
+              <strong className="font-medium text-cream">Le gagnant dépend du contexte.</strong> Sur les {scenarioCount}{' '}
+              scénarios archivés : {METHOD_KEYS.map((key) => `${METHODS[key].code} ${wins[key]}`).join(' · ')}. B_local
+              l’emporte quand les fausses alertes pèsent lourd, B_mean dès qu’un défaut manqué coûte cher. Cliquez une colonne
+              ou une cellule pour recharger le laboratoire ci-dessus.
             </p>
             <p className="m-0 font-mono text-[11px] leading-relaxed text-dim">
               Source : results/cost_scenarios.csv · contre-calcul automatisé (Python stdlib, tests/audit.py, même auteur)

@@ -197,20 +197,6 @@ export default function ReplaySection({ data }) {
   const defectsSeen = methods[0].defectsSeen;
   const feed = [...run.events].reverse();
   const finished = run.seen >= RUN_LENGTH;
-  const replaySummary = archiveReplay.scenarios
-    .map((scenario) => {
-      const winner = scenario.methods.find((method) => method.isBest);
-      if (!winner) return null;
-      const opponentKey = winner.key === 'B_local' ? 'B_mean' : 'B_local';
-      const opponent = scenario.methods.find((method) => method.key === opponentKey);
-      const comparison = opponent
-        ? ` (${fmt1(winner.cost)} contre ${fmt1(opponent.cost)} pour ${opponent.key})`
-        : ` (${fmt1(winner.cost)})`;
-      return `à ${scenario.label} de défauts, ${winner.key} l’emporte${comparison}`;
-    })
-    .filter(Boolean)
-    .join(' ; ');
-
   return (
     <div className="space-y-5">
       <Reveal>
@@ -226,9 +212,8 @@ export default function ReplaySection({ data }) {
               <Chip tone={source.kind === 'archive' ? 'sky' : 'best'}>{source.label}</Chip>
             </div>
             <p className="m-0 mt-2 max-w-[800px] text-[13px] leading-relaxed text-muted">
-              Les scores mesurés sont rééchantillonnés avec remise (graine {INITIAL_SEED}) : un tirage décide du label selon la prévalence
-              simulée, un second choisit un produit dans le vivier correspondant. Les trois méthodes voient exactement les
-              mêmes produits. Changez un réglage : la simulation repart de zéro.
+              Les scores archivés sont rééchantillonnés avec remise (graine {INITIAL_SEED}) : les trois méthodes voient
+              exactement les mêmes produits. Changez un réglage, la simulation repart de zéro.
             </p>
           </div>
 
@@ -465,7 +450,7 @@ export default function ReplaySection({ data }) {
                   <div className="flex min-h-[132px] flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-line-strong px-4 text-center">
                     <span className="text-[12.5px] text-muted">Aucun produit tiré pour l’instant.</span>
                     <span className="text-[12px] text-dim">
-                      Cliquez sur « Lancer » ou « +100 » : chaque ligne montre le verdict des trois méthodes sur le même produit.
+                      Cliquez sur « Lancer » ou « +100 » pour voir le verdict des trois méthodes sur chaque produit.
                     </span>
                   </div>
                 ) : (
@@ -526,8 +511,8 @@ export default function ReplaySection({ data }) {
                 </div>
                 <div className="rounded-lg border border-line bg-panel-2 p-4">
                   <p className="m-0 mb-3 text-[12.5px] leading-relaxed text-muted">
-                    Importez un CSV de scores pour rejouer la ligne avec vos propres produits. Les seuils sont recalculés sur
-                    les normales du fichier, ou sur un fichier de calibration séparé.
+                    Importez un CSV de scores pour rejouer avec vos produits ; les seuils sont recalculés sur les normales du
+                    fichier, ou sur un fichier de calibration séparé.
                   </p>
                   <div className="flex flex-wrap gap-2">
                     <label className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-md bg-cream px-3 py-1.5 text-[12px] font-medium text-white transition-colors hover:bg-cream-hover focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-cream">
@@ -643,9 +628,8 @@ export default function ReplaySection({ data }) {
             </table>
           </div>
           <p className="m-0 mt-3 text-[12.5px] leading-relaxed text-muted">
-            {replaySummary ? `${replaySummary.charAt(0).toUpperCase()}${replaySummary.slice(1)}.` : ''} Le simulateur ci-dessus
-            reproduit exactement ces lignes avec les réglages {archiveReplay.threshold}, ×{archiveReplay.penalty}, prévalence
-            correspondante, dérive 0.
+            Le gagnant change avec la prévalence : B_local à 1 %, B_mean dès 5 %. Le simulateur ci-dessus reproduit ces
+            lignes avec les réglages {archiveReplay.threshold}, ×{archiveReplay.penalty} et dérive 0.
           </p>
         </Panel>
       </Reveal>

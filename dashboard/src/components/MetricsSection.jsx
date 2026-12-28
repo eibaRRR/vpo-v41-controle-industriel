@@ -212,9 +212,8 @@ function CurvesPanel({ curves, activeKey, liveEvaluation, testSize, normalCount,
         />
       </div>
       <p className="m-0 mt-3 text-[12px] leading-relaxed text-dim">
-        Le point cerclé marque le seuil courant pour la méthode sélectionnée. Les autres points sont les percentiles calibrés.
-        La ligne pointillée de la courbe PR marque la précision d’un classifieur aléatoire sur ce test (
-        {fmtPct(anomalyCount / (normalCount + anomalyCount || 1), 0)}).
+        Le point cerclé marque le seuil courant ; les autres points sont les percentiles calibrés. La ligne pointillée
+        correspond au hasard ({fmtPct(anomalyCount / (normalCount + anomalyCount || 1), 0)}).
       </p>
     </Panel>
   );
@@ -322,9 +321,8 @@ function ScoreLandscape({ landscape, activeKey, threshold, validationCount, refe
         </text>
       </svg>
       <p className="m-0 mt-2 text-[12.5px] leading-relaxed text-muted">
-        Seuil {referenceName} calibré à {fmt4(refRow?.value)}. Les traits en bas rappellent les {model.thresholds.length} percentiles calibrés
-        sur les {fmt0(validationCount)} normales de validation. Le chevauchement des deux distributions fixe le plancher
-        d’erreurs : aucun seuil ne peut séparer parfaitement les deux classes.
+        Seuil {referenceName} calibré à {fmt4(refRow?.value)}. Le chevauchement des deux distributions fixe le plancher
+        d’erreurs : aucun seuil ne sépare parfaitement les normales des anomalies.
       </p>
     </Panel>
   );
@@ -342,8 +340,6 @@ export default function MetricsSection({ data }) {
   const normalCount = predictions.filter((row) => row.label === 'normal').length || Number(data.meta?.normalCount) || 0;
   const anomalyCount = predictions.filter((row) => row.label === 'anomaly').length || Number(data.meta?.anomalyCount) || 0;
   const referenceName = data.meta?.referenceThreshold || REFERENCE_THRESHOLD;
-  const tailValue = Number(String(referenceName).replace(/^P/i, ''));
-  const referenceTailLabel = Number.isFinite(tailValue) ? fmtPct((100 - tailValue) / 100, 0) : '—';
   const referenceRow = (key) => (data.metrics || []).find((row) => row.score === key && row.threshold_name === referenceName);
   const [method, setMethod] = useState('B_local');
   const [threshold, setThreshold] = useState(() => referenceRow('B_local')?.threshold_value ?? 0);
@@ -446,9 +442,8 @@ export default function MetricsSection({ data }) {
               Déplacez le seuil, regardez les erreurs bouger.
             </h3>
             <p className="m-0 mt-2 max-w-[760px] text-[13px] leading-relaxed text-muted">
-              Choisissez une méthode puis un percentile calibré, ou déplacez le curseur. Chaque score des {fmt0(testSize)} images
-              de test est réévalué en direct : au-dessus du seuil, alerte ; en dessous, produit accepté. Le seuil {referenceName} reste la
-              référence du rapport.
+              Choisissez une méthode, un percentile ou déplacez le curseur : les {fmt0(testSize)} scores figés sont réévalués
+              en direct. Au-dessus du seuil, alerte ; en dessous, accepté.
             </p>
           </div>
           <div className="grid gap-6 p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
@@ -522,9 +517,8 @@ export default function MetricsSection({ data }) {
               </div>
 
               <p className="m-0 mt-4 text-[12.5px] leading-relaxed text-muted">
-                À gauche du curseur, les produits sont acceptés ; à droite, ils partent en alerte. Un seuil plus bas attrape
-                plus de défauts mais multiplie les fausses alertes. Le percentile {referenceName} signifie que {referenceTailLabel} des normales de
-                validation dépassent le seuil par construction.
+                À gauche du curseur : accepté ; à droite : alerte. Un seuil plus bas attrape plus de défauts mais multiplie
+                les fausses alertes.
               </p>
             </div>
 

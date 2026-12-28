@@ -8,7 +8,7 @@ export const PROCESS_STEPS = [
     plate: '01',
     kicker: 'Acquisition',
     title: '1 100 images de bougies, rien de plus.',
-    desc: 'Le CSV officiel VisA 1cls.csv est filtré sur l’objet candle. Seules les images de bougies sont extraites de l’archive de 1,93 Go : 900 normales d’entraînement et 200 images de test officielles, 100 normales et 100 anomalies. Les masques d’anomalie ne seront ouverts qu’après l’évaluation.',
+    desc: 'Le CSV officiel VisA est filtré sur l’objet candle : 900 normales d’entraînement et 200 images de test, 100 normales et 100 anomalies. Les masques ne seront ouverts qu’après l’évaluation.',
     facts: [
       ['1 100', 'images retenues'],
       ['900', 'normales (train officiel)'],
@@ -27,7 +27,7 @@ d['assigned_split'] = d.split.replace({'train': 'learning'})`,
     plate: '02',
     kicker: 'Séparation gelée',
     title: 'Un tirage, deux échanges, aucun regard sur le test.',
-    desc: 'La graine 42 réserve 20 % des 900 normales, soit 180 images, pour calibrer les seuils ; les 720 autres forment les banques de références. Un audit perceptuel (pHash DCT 32×32, 63 coefficients, distance de Hamming ≤ 4) trouve 1 177 paires candidates, dont 582 traversent les lots. Deux paires quasi identiques sont écartées par précaution : 0130 rejoint l’apprentissage, 0929 la validation.',
+    desc: 'La graine 42 réserve 180 normales sur 900 pour calibrer les seuils ; les 720 autres forment les banques. Un audit pHash écarte préventivement deux paires quasi identiques : 0130 rejoint les banques, 0929 la validation.',
     facts: [
       ['720 / 180', 'banques / validation'],
       ['1 177', 'paires pHash candidates'],
@@ -47,7 +47,7 @@ d.loc[d.image_id == 'Normal_0929.JPG', 'assigned_split'] = 'validation'`,
     plate: '03',
     kicker: 'Pilote',
     title: 'Cinq normales et une tache de 16 pixels.',
-    desc: 'Avant tout calcul de seuil, l’algorithme est vérifié sur cinq normales d’apprentissage — la plus sombre, la plus claire, trois médianes — et une banque réduite de 32 images. Une tache sombre de 16 pixels est ajoutée sur une copie : B_local bondit, A_baseline ne bouge pas. Ce pilote ne fixe aucun paramètre et ne mesure aucune performance sur défaut réel.',
+    desc: 'Cinq normales et une banque réduite de 32 images servent à vérifier le fonctionnement. Sur une copie de 0714, une tache de 16 pixels fait bondir B_local ; A_baseline ne bouge pas.',
     facts: [
       ['5 + 32', 'normales + banque réduite'],
       ['16 px', 'tache synthétique (x=107, y=100)'],
@@ -66,7 +66,7 @@ d.loc[d.image_id == 'Normal_0929.JPG', 'assigned_split'] = 'validation'`,
     plate: '04',
     kicker: 'Banques & représentations',
     title: 'A compte, B compare des régions, B_mean moyenne.',
-    desc: 'A_baseline décrit l’image par trois histogrammes RVB de 16 classes et quatre statistiques de texture, soit 52 valeurs, puis prend la distance euclidienne minimale aux 720 vecteurs normaux. B utilise ResNet-18 IMAGENET1K_V1 figé jusqu’à layer2 : grille 28×28×128, moyenne 3×3, normalisation L2, 12 sites par image tirés par PCG64(42), soit 8 640 vecteurs. Chaque requête compare ses 784 sites à la banque : B_local moyenne les 5 plus grandes distances, B_mean les 784.',
+    desc: 'A_baseline résume l’image en 52 valeurs et mesure la distance aux 720 normales. B utilise ResNet-18 figé : 784 sites de 128 valeurs sont comparés à une banque de 8 640 vecteurs ; B_local garde les 5 pires écarts, B_mean fait la moyenne.',
     facts: [
       ['52', 'dimensions (A)'],
       ['28×28×128', 'carte layer2 (B)'],
@@ -91,7 +91,7 @@ sm = dist.mean().item()                   # B_mean`,
     plate: '05',
     kicker: 'Calibration',
     title: 'Douze seuils lus sur les seules normales.',
-    desc: 'Pour chaque méthode, les percentiles linéaires P90, P95, P97,5 et P99 des scores des 180 normales de validation fixent les seuils. P95 est la référence de tout le rapport. Les anomalies ne participent jamais à ce réglage : sans défaut dans la validation, on ne peut pas y estimer le coût des défauts manqués.',
+    desc: 'Les percentiles P90, P95, P97,5 et P99 des scores de 180 normales de validation fixent les seuils. P95 est la référence ; les anomalies ne participent jamais au réglage.',
     facts: [
       ['180', 'normales de validation'],
       ['12', 'seuils calibrés'],
@@ -113,7 +113,7 @@ assert np.isclose(np.percentile(v[nom], float(q[1:])), t)`,
     plate: '06',
     kicker: 'Gel & évaluation unique',
     title: 'Le protocole est scellé avant le premier score de test.',
-    desc: 'Le 14 décembre 2026 à 12 h 18 min 34 s UTC, les seuils, paramètres et empreintes SHA-256 du code sont gelés dans frozen_protocol.yaml. L’évaluation démarre à 12 h 20 min 31 s : cinq échauffements, puis un seul passage sur les 200 images. Le script refuse d’écraser une évaluation existante ; aucun réglage n’a eu lieu après le test.',
+    desc: 'Le 14 décembre 2026 à 12:18:34 UTC, seuils, paramètres et empreintes SHA-256 sont gelés dans frozen_protocol.yaml. L’évaluation unique démarre à 12:20:31 : cinq échauffements, puis un seul passage sur les 200 images.',
     facts: [
       ['12:18:34 UTC', 'gel SHA-256'],
       ['12:20:31 UTC', 'évaluation unique'],
@@ -134,7 +134,7 @@ scores, times = zip(*(predict(net, bank, load(r)) for r in test.itertuples()))`,
     plate: '07',
     kicker: 'Relecture coûts & revue',
     title: 'Le coût d’une erreur n’est pas symétrique.',
-    desc: 'Les 12 politiques sont chiffrées sur 6 scénarios : prévalence 1 % ou 10 %, pénalité d’un défaut manqué ×1, ×5 ou ×20, fausse alerte = 1. Une revue humaine parfaite, plafonnée à 15 % du lot sur la zone B_local [P90, P99], est simulée à 3 tarifs et 3 prévalences, soit 27 combinaisons. Un contre-calcul automatisé (Python stdlib, tests/audit.py), écrit par le même auteur, recontrôle les 12 matrices, 72 coûts et 27 lignes sans garantir l’absence d’une erreur de conception partagée.',
+    desc: 'Les 12 politiques sont chiffrées sur 6 scénarios de coût (prévalence 1 % ou 10 %, pénalité ×1, ×5 ou ×20). Une revue humaine plafonnée à 15 % du lot est simulée à 3 tarifs et 3 prévalences, soit 27 combinaisons.',
     facts: [
       ['6', 'scénarios économiques'],
       ['72', 'coûts archivés'],
@@ -158,7 +158,7 @@ def review(scores, t):
     plate: '08',
     kicker: 'Analyse & reproductibilité',
     title: 'Chaque erreur est archivée, chaque chiffre est rejouable.',
-    desc: 'Les 683 erreurs de politique, réparties sur 121 images distinctes, sont conservées dans errors.csv. Les dix premières erreurs B_local P95 sont relues avec les masques VisA officiels, ouverts après l’évaluation. Le notebook réexécute tous les tableaux depuis les prédictions figées, et trois planches d’annexe regroupent les images en erreur.',
+    desc: 'Les 683 erreurs de politique sont archivées dans errors.csv. Les dix premières erreurs B_local P95 sont relues avec les masques VisA officiels, ouverts après l’évaluation.',
     facts: [
       ['683', 'erreurs archivées'],
       ['121', 'images distinctes'],
@@ -181,8 +181,7 @@ export const NOTEBOOK_STEPS = [
     id: 'nb-1',
     title: 'Cinq images pour démarrer',
     text: [
-      'Le notebook s’ouvre sur le pilote : cinq normales d’apprentissage, dont la plus sombre (0714) et la plus claire (0993). Une tache sombre de 16 pixels est ajoutée sur une copie. La banque réduite de 32 normales sert uniquement à vérifier le fonctionnement.',
-      'Sur 0714, B_local passe de 0,4196 à 0,8591 alors que A_baseline reste à 0,0639 puis 0,0637 : la statistique globale ne voit pas la tache.',
+      'Cinq normales d’apprentissage, dont la plus sombre (0714) et la plus claire (0993). Sur une copie de 0714, une tache sombre de 16 pixels fait bondir B_local de 0,4196 à 0,8591 ; A_baseline reste à 0,0639.',
     ],
     code: `pilote = lire('pilot')
 voir('pilote')
@@ -197,8 +196,7 @@ display(pilote.iloc[:, :6].round(4))`,
     id: 'nb-2',
     title: 'Séparation avant les essais',
     text: [
-      'La graine 42 répartit les 900 normales officielles en 720 références et 180 normales de validation. Le test officiel reste intact : 100 normales et 100 anomalies. Les empreintes SHA-256 sont toutes distinctes.',
-      'Deux paires proches traversent la frontière du test : 0470 / 0469 (RMSE 1,30) et 0171 / 0172 (RMSE 3,26). Aucune exclusion après gel ; la limite est documentée.',
+      'La graine 42 répartit les 900 normales en 720 références et 180 validations ; le test officiel reste intact (100 normales, 100 anomalies). Deux paires proches traversent la frontière du test : 0470/0469 et 0171/0172, documentées sans exclusion.',
     ],
     code: `display(lots.groupby(['official_split','assigned_split','label']).size().rename('images'))
 assert lire('hashes_all').sha256.is_unique
@@ -214,8 +212,7 @@ display(lire('near_all').query('cross and rmse<6'))`,
     id: 'nb-3',
     title: 'Référence A : la texture classique',
     text: [
-      'Chaque image RVB est redimensionnée à 224 × 224 par interpolation bilinéaire. Sur [0, 1], on concatène trois histogrammes de 16 fréquences et les moyennes et écarts types des différences absolues entre pixels voisins, horizontalement et verticalement, sur le gris moyen.',
-      'Le score est la plus petite distance euclidienne aux 720 vecteurs normaux. Un petit défaut affecte peu ces statistiques globales.',
+      'Chaque image est réduite à 224 × 224 puis résumée par trois histogrammes RVB de 16 classes et quatre statistiques de texture, soit 52 valeurs. La distance minimale aux 720 vecteurs normaux donne le score.',
     ],
     code: `def classic(im):
     rgb = np.asarray(im, dtype=np.float32) / 255
@@ -234,8 +231,7 @@ display(lire('near_all').query('cross and rmse<6'))`,
     id: 'nb-4',
     title: 'Score B par régions',
     text: [
-      'ResNet-18 figé jusqu’à layer2 reçoit les mêmes images avec le centrage ImageNet. Après moyenne locale 3 × 3 et normalisation L2, chaque site de la grille 28 × 28 fournit 128 valeurs. On conserve 12 sites par image sans remise, soit 8 640 vecteurs.',
-      'Pour chaque site de la requête, on cherche le vecteur le plus proche dans la banque. La moyenne des cinq distances les plus élevées donne B_local ; la moyenne des 784 distances donne B_mean (ablation).',
+      'ResNet-18 figé jusqu’à layer2 produit une grille de 28 × 28 sites de 128 valeurs ; 12 sites par image forment une banque de 8 640 vecteurs. B_local moyenne les 5 plus grandes distances aux 784 sites de la requête, B_mean les moyenne toutes.',
     ],
     code: `h = net(x.permute(2, 0, 1).unsqueeze(0))
 p = F.normalize(F.avg_pool2d(h, 3, 1, 1)[0].flatten(1).T, dim=1)
@@ -252,7 +248,7 @@ sm = dist.mean().item()`,
     id: 'nb-5',
     title: 'Seuils fixés sur les normales',
     text: [
-      'On alerte strictement au-dessus du seuil. P95 est la référence. Chaque colonne possède sa propre échelle : P99 dépend de quelques observations extrêmes sur les 180 normales, ce qui le rend fragile.',
+      'L’alerte se déclenche strictement au-dessus du seuil. P95 est la référence ; P99 dépend de quelques valeurs extrêmes sur 180 normales et reste fragile.',
     ],
     code: `seuils = check()
 v = lire('validation')
@@ -271,8 +267,7 @@ display(pd.DataFrame(seuils).round(6))`,
     id: 'nb-6',
     title: 'Test officiel et erreurs brutes',
     text: [
-      'Le test compte 100 anomalies et 100 normales ; la précision dépend de ce mélange. L’AUROC mesure le classement entre classes et l’AP résume la courbe précision-rappel.',
-      'À P95, B_local détecte 44 anomalies et déclenche 2 fausses alertes ; A_baseline 40 et 7 ; B_mean 77 et 8. Une précision de 95,65 % sur ce test équilibré ne garantit pas la même précision en usine.',
+      'Le test compte 100 anomalies et 100 normales. À P95, B_local détecte 44 anomalies pour 2 fausses alertes, A_baseline 40 pour 7, B_mean 77 pour 8. La précision de 95,7 % vaut pour ce test équilibré, pas pour l’usine.',
     ],
     code: `p = lire('predictions_test')
 out = tables(p)
@@ -292,8 +287,7 @@ voir('courbes')`,
     id: 'nb-7',
     title: 'Coût et fréquence des défauts',
     text: [
-      'Une fausse alerte vaut une unité. Pour un défaut manqué de coût r et une prévalence π, E = π × FNR × r + (1 − π) × FPR. Les taux d’erreur viennent du test équilibré ; la prévalence est une hypothèse explicite.',
-      'Pour B_local P95 à 10 % et ×20 : 0,10 × 0,56 × 20 + 0,90 × 0,02 = 1,138 par image, soit 1 138 pour 1 000 inspections. À 1 %, le coût tombe à 131,8.',
+      'Une fausse alerte coûte 1 ; un défaut manqué coûte r, pondéré par la prévalence π : E = π × FNR × r + (1 − π) × FPR. Pour B_local P95 à 10 % et ×20, le coût atteint 1 138 pour 1 000 inspections, contre 131,8 à 1 %.',
     ],
     code: `def cost(pi, r, fpr, fnr):
     return pi*r*fnr + (1-pi)*fpr
@@ -312,8 +306,7 @@ display(principal.loc[principal.groupby(['C_FN','prevalence_pi'])
     id: 'nb-8',
     title: 'Ablation de la sélection locale',
     text: [
-      'On remplace les cinq distances extrêmes par la moyenne des 784 distances, à banque et réseau constants. Les percentiles sont recalculés sur la validation avant gel. Ce choix isole la dilution des signaux locaux.',
-      'L’AUROC passe de 0,8489 à 0,9308 et l’AP de 0,8590 à 0,9253. À P95, B_mean manque 23 défauts au lieu de 56, mais déclenche 8 fausses alertes au lieu de 2.',
+      'Remplacer les cinq distances extrêmes par la moyenne des 784 distances fait passer l’AUROC de 0,8489 à 0,9308, au prix de 6 fausses alertes supplémentaires à P95. À 10 % et ×20, le coût baisse de 1 138 à 532 ; à 1 % et ×1, il monte de 25,4 à 81,5.',
     ],
     code: `local = matrice(c).loc['B_local']
 moy = matrice(c).loc['B_mean']
@@ -330,8 +323,7 @@ display(moy.round(2), (moy - local).round(2))`,
     id: 'nb-9',
     title: 'Vérification humaine',
     text: [
-      'Pour B_local, la zone d’incertitude inclut P90 et P99. Les scores les plus élevés passent en premier jusqu’à 15 % du lot ; les autres suivent P95. L’opérateur supposé infaillible coûte 0,05, 0,20 ou 0,50 par contrôle.',
-      'Sur les 200 images, 30 contrôles laissent 1 FP et 47 FN. Sur les lignes simulées, 4,27 % et 6,70 % des images passent en revue. Au rapport 20, les coûts pour 1 000 passent de 131,8 à 106,44 et de 1 138 à 902,4.',
+      'Pour B_local, la revue humaine cible les scores de la zone [P90, P99], du plus élevé au moins élevé, dans la limite de 15 % du lot. Sur 200 images, 30 contrôles laissent 1 fausse alerte et 47 défauts manqués ; en simulation, 4,27 % à 6,70 % des images sont revues.',
     ],
     code: `zone = np.flatnonzero((scores >= t['P90']) & (scores <= t['P99']))
 idx = zone[np.argsort(-scores[zone], kind='stable')[:len(scores)*15//100]]
@@ -350,8 +342,7 @@ display(h[h.pi != .5].pivot(index=['pi','ratio'], columns='C_review',
     id: 'nb-10',
     title: 'Dix erreurs de B_local à P95',
     text: [
-      'Les dix premières erreurs suivent l’ordre officiel : deux fausses alertes (Normal_0811, Normal_0488) et huit défauts manqués. Les cadres rouges entourent les masques d’annotation VisA, lus après évaluation ; une boîte peut englober plusieurs zones disjointes.',
-      'Les causes proposées restent des hypothèses visuelles. La galerie complète est accessible dans la section Études de cas.',
+      'Les dix premières erreurs B_local P95 sont deux fausses alertes (Normal_0811, Normal_0488) et huit défauts manqués. Les cadres rouges entourent les masques VisA officiels, ouverts après l’évaluation.',
     ],
     code: `voir('cas')
 display(lire('cases').round(5))`,
@@ -366,8 +357,7 @@ display(lire('cases').round(5))`,
     id: 'nb-11',
     title: 'Ressources et provenance',
     text: [
-      'Après cinq échauffements, la médiane d’extraction de B atteint 12,50 ms sur CPU, contre 2,34 ms pour A, hors lecture et redimensionnement. Le calcul des distances de B prend encore 5,96 ms en médiane.',
-      'La banque B occupe 4 423 680 octets. ResNet-18 provient de torchvision, poids ImageNet-1K V1, sans ajustement sur VisA ; un recouvrement de catégories ou d’images de préentraînement reste possible.',
+      'Après cinq échauffements, l’extraction de B prend 12,50 ms en médiane contre 2,34 ms pour A, et le calcul des distances 5,96 ms : 18,46 ms au total. La banque B pèse 4 423 680 octets ; ResNet-18 est préentraîné sur ImageNet-1K.',
     ],
     code: `display(lire('timing').round(3), lire('resources'))`,
     output: [
@@ -381,8 +371,7 @@ display(lire('cases').round(5))`,
     id: 'nb-12',
     title: 'Conclusion et démonstration',
     text: [
-      'La fréquence change le poids des deux erreurs. À P95 et au rapport 20, B_local coûte 131,8 puis 1 138 unités pour 1 000 inspections quand la prévalence passe de 1 % à 10 %. La moyenne de toutes les distances mérite une validation sur une autre ligne si les défauts manqués coûtent cher.',
-      'Pour l’exercice en direct : modifier rapport de 20 à 5 donne 47,8 et 298 pour 1 000. La cellule suivante ajoute une tache à x = 61 sur une autre normale d’apprentissage : A accepte, B_local alerte, B_mean reste sous son seuil.',
+      'La prévalence change le poids des erreurs : à P95 et ×20, B_local coûte 131,8 à 1 % de défauts puis 1 138 à 10 %. B_mean mérite une validation sur une autre ligne si les défauts manqués coûtent cher.',
     ],
     code: `rapport = 20
 for pi in [.01, .1]:

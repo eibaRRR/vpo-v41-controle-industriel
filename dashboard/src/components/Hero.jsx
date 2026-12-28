@@ -2,7 +2,7 @@ import React from 'react';
 import { caseAssets } from '../lib/assets.js';
 import { fmt0, fmt2, fmt3, fmt4, fmtPct } from '../lib/format.js';
 import { RUN_LENGTH } from '../lib/replay.js';
-import { CountUp } from './ui.jsx';
+import { CountUp, EnClair } from './ui.jsx';
 
 function ratioLabel(value) {
   return value === null || value === undefined || !Number.isFinite(Number(value)) ? '—' : `×${fmt2(value)}`;
@@ -67,9 +67,17 @@ export default function Hero({ data, timing }) {
 
       <p className="m-0 mt-5 max-w-[620px] text-[16px] leading-[1.65] text-muted">
         Trois méthodes pour noter une bougie, quatre seuils de vigilance, et un constat : le défaut le plus difficile à
-        voir est souvent celui qui ressemble le plus au reste. Démarche, données, métriques et coûts dans une seule page
-        interactive.
+        voir est souvent celui qui ressemble le plus au reste.
       </p>
+
+      <EnClair
+        className="mt-5"
+        sentences={[
+          '1 100 images de bougies ont servi à comparer trois méthodes de détection, avec un protocole figé avant le test.',
+          'La moyenne des régions reconnaît le mieux les défauts, tandis que le score local déclenche moins de fausses alertes.',
+          'Le bon choix dépend surtout de la fréquence des défauts et du coût d’un défaut manqué.',
+        ]}
+      />
 
       <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
         <a

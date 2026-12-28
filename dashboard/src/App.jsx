@@ -22,65 +22,101 @@ const SECTION_DEFS = [
   {
     id: 'process',
     plate: '01',
-    kicker: 'Démarche complète',
-    title: 'Huit étapes, du CSV officiel au verdict coût.',
-    lead: 'Acquisition, séparation gelée, pilote, banques A et B, calibration, gel SHA-256, évaluation unique, coûts et revue : le pipeline entier tient ici, avec les extraits de code qui l’exécutent.',
+    kicker: 'Démarche',
+    title: 'Huit étapes, du CSV au verdict de coût.',
+    sentences: [
+      'Tout part de 1 100 images de bougies : 900 images normales pour apprendre et 200 images pour tester.',
+      'Avant de regarder le test, les seuils et le code sont figés par une empreinte numérique, puis les 200 images ne sont évaluées qu’une seule fois.',
+      'Chaque étape laisse une trace vérifiable : le code exécuté, les fichiers produits et les chiffres obtenus.',
+    ],
   },
   {
     id: 'notebook',
     plate: '02',
     kicker: 'Notebook · sorties archivées',
-    title: 'Douze cellules, chaque chiffre archivé.',
-    lead: 'Le notebook, exécuté hors navigateur, relit les CSV archivés et vérifie chaque seuil, chaque matrice et chaque coût. Cette page n’exécute pas Python : elle affiche les sorties enregistrées, cellule par cellule, sur votre clic.',
+    title: 'Douze cellules pour vérifier chaque chiffre.',
+    sentences: [
+      'Le notebook relit les résultats déjà enregistrés et vérifie chaque seuil, chaque matrice et chaque coût.',
+      'Rien n’est recalculé dans la page : chaque sortie s’affiche à la demande, telle qu’elle a été archivée.',
+      'Dès la première cellule, on voit la différence : une petite tache de 16 pixels fait réagir le score local, pas la méthode de référence.',
+    ],
   },
   {
     id: 'data',
     plate: '03',
     kicker: 'Données & pilote',
     title: 'Ce que le modèle voit — et ce qu’il ne voit jamais.',
-    lead: '900 normales officielles réparties en 720 banques et 180 validations, un test scellé de 100 normales et 100 anomalies, et un pilote de cinq images pour comprendre l’aveuglement de la texture globale.',
+    sentences: [
+      'Les 900 images normales sont réparties en 720 images de référence et 180 images de validation qui servent à fixer les seuils.',
+      'Les 200 images de test, dont la moitié contient un défaut, restent à part et ne servent qu’à l’évaluation finale.',
+      'Deux paires d’images presque identiques se retrouvent de part et d’autre de la frontière du test ; elles sont signalées, mais aucune image n’a été retirée après le gel.',
+    ],
   },
   {
     id: 'metrics',
     plate: '04',
     kicker: 'Métriques & seuils',
     title: 'La moyenne des régions prend l’avantage.',
-    lead: 'Trois méthodes, douze seuils calibrés sur les seules normales de validation, un test évalué une seule fois. Déplacez le seuil : les 200 scores figés sont réévalués en direct sous vos yeux.',
+    sentences: [
+      'La moyenne des régions classe le mieux les anomalies : elle obtient le meilleur résultat global, devant le score local et la méthode de référence.',
+      'Au seuil de référence, elle détecte environ trois défauts sur quatre, contre moins d’un sur deux pour le score local.',
+      'Ce dernier déclenche toutefois moins de fausses alertes, et aucun seuil ne sépare parfaitement les images saines des images défectueuses.',
+    ],
   },
   {
     id: 'costs',
     plate: '05',
     kicker: 'Coûts & scénarios',
     title: 'Le gagnant dépend de la prévalence.',
-    lead: 'Une fausse alerte ne coûte pas la même chose qu’un défaut manqué. Réglez la prévalence et la pénalité : les douze politiques sont reclassées en direct, puis comparées à la matrice archivée des 72 coûts.',
+    sentences: [
+      'Le coût dépend de deux choses : la fréquence des défauts et le prix d’un défaut manqué par rapport à une fausse alerte.',
+      'Quand le défaut manqué coûte peu cher, le score local limite les fausses alertes et reste le moins cher.',
+      'Quand il coûte cher ou que les défauts deviennent fréquents, la moyenne des régions prend l’avantage, car elle en laisse passer beaucoup moins.',
+    ],
   },
   {
     id: 'replay',
     plate: '06',
     kicker: 'Rejeu interactif',
     title: '5 000 produits, vos réglages, en direct.',
-    lead: 'Un vrai simulateur, pas une capture : les 200 scores mesurés sont rééchantillonnés avec remise, graine 41, pour trois méthodes qui voient les mêmes produits. Changez la prévalence, le seuil, la pénalité ou importez vos propres scores CSV.',
+    sentences: [
+      'Le simulateur tire au hasard 5 000 produits dans les scores déjà mesurés et présente exactement les mêmes produits aux trois méthodes.',
+      'On peut alors changer la fréquence des défauts, le seuil, la pénalité ou une dérive des scores, et voir le coût se recalculer en direct.',
+      'Il est aussi possible d’importer ses propres scores en fichier CSV : les seuils sont alors recalculés sur les images normales de ce fichier.',
+    ],
   },
   {
     id: 'review',
     plate: '07',
     kicker: 'Revue humaine',
     title: 'Quand un contrôle humain rapporte — ou pas.',
-    lead: 'Un inspecteur supposé parfait révise au plus 15 % du lot, prioritairement les scores B_local les plus élevés de la zone [P90, P99]. Trois tarifs, trois prévalences, trois pénalités : 27 coûts à explorer.',
+    sentences: [
+      'Un contrôle humain, supposé parfait, examine en priorité les produits dont le score local est incertain, dans la limite de 15 % du lot.',
+      'Ce contrôle réduit le coût dans 23 des 27 combinaisons testées.',
+      'En revanche, quand chaque inspection coûte 0,50, il devient perdant dans 4 cas : tout dépend du prix du contrôle.',
+    ],
   },
   {
     id: 'cases',
     plate: '08',
     kicker: 'Études de cas',
     title: 'Dix erreurs, dix images, dix hypothèses.',
-    lead: 'Les dix premières erreurs de B_local au seuil P95 : deux fausses alertes et huit défauts manqués. Image officielle, masque d’annotation superposé, écart au seuil et lecture prudente, cas par cas.',
+    sentences: [
+      'Les dix cas montrent les premières erreurs du score local : deux fausses alertes sur des images saines et huit défauts qui passent inaperçus.',
+      'Pour chaque image, le masque officiel est superposé au produit et le score est comparé au seuil.',
+      'Les explications proposées sont des hypothèses visuelles, pas des causes démontrées.',
+    ],
   },
   {
     id: 'timing',
     plate: '09',
     kicker: 'Vitesse & ressources',
-    title: '18 millisecondes pour voir ce que 2 millisecondes ratent.',
-    lead: 'Temps par image mesurés sur processeur, de l’extraction au score final, et empreinte mémoire réelle des deux banques. Le doublement de qualité se paie ×7,6 en calcul, sans GPU.',
+    title: '18 ms pour voir ce que 2 ms ratent.',
+    sentences: [
+      'La méthode de référence note une image en 2,4 millisecondes environ, contre 18,5 millisecondes pour le score local et la moyenne des régions.',
+      'Ces deux dernières sont donc environ huit fois plus lentes, car elles partagent la même extraction de caractéristiques par le réseau de neurones.',
+      'Le tout tient sur un simple processeur, sans carte graphique, et la banque de références ne pèse que quelques mégaoctets.',
+    ],
   },
 ];
 
@@ -89,31 +125,31 @@ const OBSERVED = ['overview', ...SECTION_DEFS.map((section) => section.id)];
 const LIMITS = [
   {
     title: 'Précision non transposable',
-    text: 'Le test est équilibré 50 / 50. Une précision de 95,7 % pour B_local à P95 sur ce mélange ne devient pas 95,7 % en usine : à 1 % de défauts, les fausses alertes écrasent la précision.',
+    text: 'Test équilibré 50 / 50 : à 1 % de défauts, les fausses alertes écrasent la précision.',
   },
   {
     title: 'Revue humaine idéalisée',
-    text: 'L’inspecteur est supposé infaillible, le plafond de 15 % est toujours respecté et aucun coût de mobilisation n’est modélisé. Les 27 coûts sont une borne optimiste.',
+    text: 'Inspecteur supposé infaillible, plafond de 15 % respecté, aucun coût de mobilisation : une borne optimiste.',
   },
   {
     title: 'Préentraînement ImageNet',
-    text: 'ResNet-18 vient de torchvision avec les poids IMAGENET1K_V1, figé. Un recouvrement de catégories ou d’images avec VisA reste possible ; le protocole ne le mesure pas.',
+    text: 'ResNet-18 est figé avec ses poids ImageNet-1K ; un recouvrement avec VisA reste possible.',
   },
   {
     title: 'Deux paires proches',
-    text: 'Après le gel, 0470/0469 (RMSE 1,30) et 0171/0172 (RMSE 3,26) traversent encore la frontière du test. Aucune exclusion n’a été faite après gel ; la limite est documentée.',
+    text: '0470/0469 et 0171/0172 traversent encore la frontière du test ; aucune exclusion après gel.',
   },
   {
     title: 'Causes des erreurs = hypothèses',
-    text: 'Les commentaires des dix cas sont des lectures visuelles, pas des causes établies. Les masques VisA officiels ont été ouverts après l’évaluation unique, jamais avant.',
+    text: 'Les commentaires des dix cas sont des lectures visuelles ; les masques VisA ont été ouverts après l’évaluation.',
   },
   {
     title: 'Contre-calcul non indépendant',
-    text: 'Le script tests/audit.py (Python stdlib) recontrôle les CSV archivés, mais il a été écrit par le même auteur que le protocole : il détecte les incohérences internes, pas une erreur de conception partagée.',
+    text: 'tests/audit.py recontrôle les CSV mais a été écrit par le même auteur : il détecte les incohérences internes, pas une erreur de conception.',
   },
   {
     title: 'Codex a produit le code et les supports',
-    text: 'L’étudiant doit pouvoir expliquer chaque chiffre et chaque choix. Le protocole est gelé (SHA-256) et aucun réglage n’a eu lieu après le test. Le contre-calcul automatisé (Python stdlib, tests/audit.py), écrit par le même auteur, recontrôle les tables.',
+    text: 'L’étudiant doit pouvoir expliquer chaque chiffre ; le protocole est gelé par SHA-256 et aucun réglage n’a suivi le test.',
   },
 ];
 
@@ -242,7 +278,7 @@ export default function App({ data, loading = false }) {
         plate={definition.plate}
         kicker={definition.kicker}
         title={definition.title}
-        lead={definition.lead}
+        sentences={definition.sentences}
       />
       <AppErrorBoundary>
         <Component data={data} {...props} />
@@ -290,8 +326,8 @@ export default function App({ data, loading = false }) {
                 Ce que cette démo ne prouve pas.
               </h2>
               <p className="m-0 max-w-[480px] text-[13.5px] leading-[1.7] text-muted">
-                Un modèle n’est pas exécuté dans le navigateur : le laboratoire de seuil réévalue les {fmt0(predictionCount)} scores
-                figés, le rejeu rééchantillonne ces mêmes scores, et l’import CSV traite des scores déjà calculés.
+                Aucun modèle n’est exécuté dans le navigateur : le laboratoire et le rejeu réévaluent les {fmt0(predictionCount)} scores
+                figés, et l’import CSV traite des scores déjà calculés.
               </p>
               <div className="no-print mt-5 flex flex-col gap-2">
                 <span className="text-[12px] text-dim">Exporter les tables (CSV)</span>
@@ -316,9 +352,8 @@ export default function App({ data, loading = false }) {
                   Imprimer / PDF
                 </button>
                 <p className="m-0 mt-1 max-w-[420px] text-[11.5px] leading-relaxed text-dim">
-                  Le PDF imprime tout le dossier : les {NOTEBOOK_STEPS.length} cellules du notebook avec leurs sorties archivées
-                  et les {PROCESS_STEPS.length} étapes de la démarche. Les simulateurs s’impriment dans leur état courant, sans
-                  exécution.
+                  Le PDF imprime les {NOTEBOOK_STEPS.length} cellules et les {PROCESS_STEPS.length} étapes ; les simulateurs
+                  s’impriment dans leur état courant, sans exécution.
                 </p>
               </div>
             </div>
